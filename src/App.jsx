@@ -1,12 +1,6 @@
+import { useState } from "react";
 import "./App.css";
-
-// Fake data for now. Later this will come from Firebase.
-const mockData = {
-  moisture: 40,
-  temperature: 29.5,
-  humidity: 68,
-  light: 350,
-};
+import { useSensorData } from "./hooks/useSensorData";
 
 // Decide the pet's mood from soil moisture
 function getMood(moisture) {
@@ -34,17 +28,25 @@ function SensorCard({ icon, label, value, unit }) {
 }
 
 export default function App() {
-  const data = mockData;
+  const [potId, setPotId] = useState("pot1");
+  const data = useSensorData(potId);
+
+  if (!data) return <p style={{ padding: 16 }}>Loading...</p>;
+
   const mood = getMood(data.moisture);
 
   return (
     <div className="app">
       <header className="header">
         <h1>🌱 Soilmate</h1>
-        <select className="pot-select">
-          <option>Pot 1</option>
-          <option>Pot 2</option>
-          <option>Pot 3</option>
+        <select
+          className="pot-select"
+          value={potId}
+          onChange={(e) => setPotId(e.target.value)}
+        >
+          <option value="pot1">Pot 1</option>
+          <option value="pot2">Pot 2</option>
+          <option value="pot3">Pot 3</option>
         </select>
       </header>
 
