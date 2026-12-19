@@ -15,3 +15,12 @@
 .card-value { font-size: 26px; font-weight: 700; color: #2e7d32; }
 .card-unit { font-size: 14px; font-weight: 500; color: #888; margin-left: 3px; }
 .updated { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
+.offline-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffe0b2;
+  color: #e65100;
+  font-size: 13px;
+  font-weight: 600;
+}
