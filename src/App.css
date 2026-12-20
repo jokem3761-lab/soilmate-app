@@ -1,7 +1,8 @@
-.app { max-width: 420px; margin: 0 auto; padding: 16px; min-height: 100vh; }
-.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.app { max-width: 420px; margin: 0 auto; padding: 16px 16px 92px; min-height: 100vh; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
 .header h1 { font-size: 22px; color: #2e7d32; }
-.pot-select { padding: 6px 10px; border-radius: 8px; border: 1px solid #a5d6a7; background: white; font-size: 14px; }
+.pot-select { padding: 6px 10px; border-radius: 8px; border: 1px solid #a5d6a7; background: white; font-size: 14px; max-width: 200px; }
+.plant-title { font-size: 18px; color: #1b5e20; margin-bottom: 10px; }
 .pet { text-align: center; background: white; border-radius: 20px; padding: 24px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
 .pet-emoji { font-size: 96px; line-height: 1.1; }
 .banner { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-weight: 600; }
@@ -9,18 +10,51 @@
 .banner.thirsty { background: #ffe0b2; color: #e65100; }
 .banner.wet { background: #bbdefb; color: #0d47a1; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.card { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 2px solid transparent; }
+.card-warn { border-color: #ffb74d; }
 .card-icon { font-size: 28px; }
 .card-label { color: #666; font-size: 13px; margin-top: 4px; }
 .card-value { font-size: 26px; font-weight: 700; color: #2e7d32; }
 .card-unit { font-size: 14px; font-weight: 500; color: #888; margin-left: 3px; }
 .updated { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
-.offline-note {
-  margin-top: 12px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #ffe0b2;
-  color: #e65100;
-  font-size: 13px;
-  font-weight: 600;
-}
+.offline-note { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: #ffe0b2; color: #e65100; font-size: 13px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip { background: #e8f5e9; color: #1b5e20; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.chip-warn { background: #ffe0b2; color: #e65100; }
+.status-msg { padding: 24px 8px; text-align: center; color: #666; }
+.error-msg { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #ffcdd2; color: #b71c1c; font-size: 14px; }
+.success-msg { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #c8e6c9; color: #1b5e20; font-size: 14px; }
+.hint { color: #777; font-size: 13px; margin: 6px 0 10px; }
+.panel { background: white; border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+.panel h2 { font-size: 18px; color: #1b5e20; margin-bottom: 8px; }
+.panel h3 { font-size: 15px; color: #2e7d32; margin: 14px 0 4px; }
+.row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.row-between h2 { font-size: 18px; color: #1b5e20; }
+.field { display: block; margin-bottom: 12px; }
+.field > span { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+.field input[type="text"], .field input[type="email"], .field input[type="password"], .field input[type="date"], .field select {
+  width: 100%; padding: 10px; border: 1px solid #c8e6c9; border-radius: 10px; font-size: 16px; background: #fafffa; }
+.field-error { display: block; color: #b71c1c; font-size: 12px; font-style: normal; margin-top: 4px; }
+.range-row { display: flex; align-items: center; gap: 8px; }
+.range-row input { flex: 1; min-width: 0; width: 100%; padding: 10px; border: 1px solid #c8e6c9; border-radius: 10px; font-size: 16px; background: #fafffa; }
+.check { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 14px; }
+.check.sub { margin-left: 20px; }
+.check input { width: 18px; height: 18px; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn { padding: 10px 14px; border-radius: 10px; border: 1px solid #a5d6a7; background: white; color: #2e7d32; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn.primary { background: #2e7d32; border-color: #2e7d32; color: white; }
+.btn.danger { color: #c62828; border-color: #ef9a9a; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.link-btn { background: none; border: none; color: #2e7d32; text-decoration: underline; font-size: 13px; margin-top: 12px; cursor: pointer; }
+.ranges { list-style: none; margin: 6px 0; font-size: 14px; color: #444; }
+.ranges li { padding: 2px 0; }
+.plant-card h3 { margin-top: 0; font-size: 17px; }
+.segmented { display: flex; gap: 6px; margin-bottom: 12px; }
+.segmented button { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid #a5d6a7; background: white; color: #2e7d32; font-weight: 600; cursor: pointer; }
+.segmented button.active { background: #2e7d32; color: white; border-color: #2e7d32; }
+.chart-card { background: white; border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 12px; }
+.chart-card h3 { font-size: 14px; color: #444; margin-bottom: 6px; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: white; border-top: 1px solid #c8e6c9; padding-bottom: env(safe-area-inset-bottom); }
+.tabbar button { flex: 1; max-width: 105px; padding: 8px 4px 10px; border: none; background: none; font-size: 12px; color: #777; cursor: pointer; }
+.tabbar button.active { color: #2e7d32; font-weight: 700; }
+.tab-icon { display: block; font-size: 22px; }

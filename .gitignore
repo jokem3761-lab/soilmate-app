@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# SECRETS: never commit these
+*firebase-adminsdk*.json
+serviceAccount*.json
+service-account*.json
+.env
+.env.*

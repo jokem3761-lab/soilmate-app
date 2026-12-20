@@ -1,121 +1,92 @@
 import { useState, useEffect } from "react";
 import "./App.css";
-import { useSensorData } from "./hooks/useSensorData";
+import { useAuth } from "./hooks/useAuth";
+import { usePlants } from "./hooks/usePlants";
+import { resolveView } from "./lib/view";
+import { enabledOnThisDevice, listenForeground } from "./lib/notifications";
+import ViewSelect from "./components/ViewSelect";
+import Home from "./pages/Home";
+import Chart from "./pages/Chart";
+import Plants from "./pages/Plants";
+import Account from "./pages/Account";
 
-// If no new data arrives for this many seconds, show a "sensor offline" warning
-const OFFLINE_AFTER_SECONDS = 120;
+const VIEW_KEY = "soilmate.view";
 
-// Decide the pet's mood from soil moisture
-function getMood(moisture) {
-  if (moisture < 30) {
-    return { emoji: "🥀", text: "I'm thirsty, please water me 💧", cls: "thirsty" };
+function readSavedView() {
+  try {
+    return localStorage.getItem(VIEW_KEY) || "pot:pot1";
+  } catch {
+    return "pot:pot1";
   }
-  if (moisture > 80) {
-    return { emoji: "😵", text: "Too much water! Let me dry out.", cls: "wet" };
-  }
-  return { emoji: "🌵", text: "I'm happy and healthy!", cls: "happy" };
 }
 
-// Turn Unix seconds into a readable Malaysia date and time
-function formatDateTime(epochSeconds) {
-  return new Date(epochSeconds * 1000).toLocaleString("en-GB", {
-    timeZone: "Asia/Kuala_Lumpur",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  });
-}
-
-// Turn a number of seconds into "5 sec ago", "3 min ago", "2 h ago", "4 days ago"
-function formatAge(seconds) {
-  if (seconds < 60) return `${seconds} sec ago`;
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
-  const days = Math.floor(seconds / 86400);
-  return days === 1 ? "1 day ago" : `${days} days ago`;
-}
-
-// One reusable card. We use it 4 times below.
-function SensorCard({ icon, label, value, unit }) {
-  return (
-    <div className="card">
-      <div className="card-icon">{icon}</div>
-      <div className="card-label">{label}</div>
-      <div className="card-value">
-        {value}
-        <span className="card-unit">{unit}</span>
-      </div>
-    </div>
-  );
-}
+const TABS = [
+  { key: "home", icon: "🏠", label: "Home" },
+  { key: "chart", icon: "📈", label: "Chart" },
+  { key: "plants", icon: "🪴", label: "Plants" },
+  { key: "account", icon: "👤", label: "Account" },
+];
 
 export default function App() {
-  const [potId, setPotId] = useState("pot1");
-  const data = useSensorData(potId);
+  const user = useAuth(); // undefined = checking, null = signed out
+  const { plants, loading, error } = usePlants(user ? user.uid : null);
+  const [tab, setTab] = useState("home");
+  const [view, setViewState] = useState(readSavedView);
+  const [notifRev, setNotifRev] = useState(0);
 
-  // "now" in Unix seconds. It refreshes every 5 seconds so "x min ago" stays correct.
-  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  function setView(next) {
+    setViewState(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // While the app is open, also show incoming pushes as notifications
   useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(Math.floor(Date.now() / 1000));
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+    if (!user || !enabledOnThisDevice()) return undefined;
+    return listenForeground();
+  }, [user, notifRev]);
 
-  if (!data) return <p style={{ padding: 16 }}>Loading...</p>;
-
-  const mood = getMood(data.moisture);
-
-  // Time information from the ESP32
-  const hasTime = typeof data.lastUpdated === "number" && data.lastUpdated > 0;
-  const age = hasTime ? Math.max(0, now - data.lastUpdated) : null;
-  const isOffline = hasTime && age > OFFLINE_AFTER_SECONDS;
+  const { potId, plant } = resolveView(view, plants);
 
   return (
     <div className="app">
       <header className="header">
         <h1>🌱 Soilmate</h1>
-        <select
-          className="pot-select"
-          value={potId}
-          onChange={(e) => setPotId(e.target.value)}
-        >
-          <option value="pot1">Pot 1</option>
-          <option value="pot2">Pot 2</option>
-          <option value="pot3">Pot 3</option>
-        </select>
+        {(tab === "home" || tab === "chart") && <ViewSelect view={view} setView={setView} plants={plants} />}
       </header>
 
-      <section className="pet">
-        <div className="pet-emoji">{mood.emoji}</div>
-        <div className={`banner ${mood.cls}`}>{mood.text}</div>
-      </section>
+      <main>
+        {tab === "home" && <Home potId={potId} plant={plant} />}
+        {tab === "chart" && <Chart potId={potId} plant={plant} />}
+        {tab === "plants" && (
+          <Plants
+            user={user}
+            plants={plants}
+            loading={loading}
+            error={error}
+            goAccount={() => setTab("account")}
+            openPlant={(id) => {
+              setView(`plant:${id}`);
+              setTab("home");
+            }}
+          />
+        )}
+        {tab === "account" && (
+          <Account user={user} onNotificationsChanged={() => setNotifRev((n) => n + 1)} />
+        )}
+      </main>
 
-      <section className="grid">
-        <SensorCard icon="💧" label="Soil Moisture" value={data.moisture} unit="%" />
-        <SensorCard icon="🌡️" label="Temperature" value={data.temperature} unit="°C" />
-        <SensorCard icon="☁️" label="Humidity" value={data.humidity} unit="%" />
-        <SensorCard icon="☀️" label="Light" value={data.light} unit="lux" />
-      </section>
-
-      {hasTime ? (
-        <p className="updated">
-          Last updated: {formatDateTime(data.lastUpdated)} ({formatAge(age)})
-        </p>
-      ) : (
-        <p className="updated">No time received from the sensor yet</p>
-      )}
-
-      {isOffline && (
-        <p className="offline-note">
-          ⚠️ No new data for {formatAge(age).replace(" ago", "")}. The sensor may be
-          offline, so the numbers above could be old.
-        </p>
-      )}
+      <nav className="tabbar">
+        {TABS.map((t) => (
+          <button key={t.key} className={t.key === tab ? "active" : ""} onClick={() => setTab(t.key)}>
+            <span className="tab-icon">{t.icon}</span>
+            {t.label}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
