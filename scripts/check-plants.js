@@ -89,7 +89,10 @@ export async function processAll({ db, messaging, now = Date.now(), log = consol
 }
 
 async function main() {
-  const { default: admin } = await import("firebase-admin");
+  const { initializeApp, cert, deleteApp } = await import("firebase-admin/app");
+  const { getDatabase } = await import("firebase-admin/database");
+  const { getMessaging } = await import("firebase-admin/messaging");
+
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   const databaseURL = process.env.FIREBASE_DATABASE_URL;
   if (!raw || !databaseURL) {
@@ -101,9 +104,12 @@ async function main() {
   } catch {
     throw new Error("FIREBASE_SERVICE_ACCOUNT is not valid JSON. Paste the WHOLE contents of the downloaded key file.");
   }
-  admin.initializeApp({ credential: admin.credential.cert(serviceAccount), databaseURL });
-  await processAll({ db: admin.database(), messaging: admin.messaging() });
-  await admin.app().delete(); // lets the script exit cleanly
+  const app = initializeApp({ credential: cert(serviceAccount), databaseURL });
+  try {
+    await processAll({ db: getDatabase(app), messaging: getMessaging(app) });
+  } finally {
+    await deleteApp(app); // lets the script exit cleanly
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
